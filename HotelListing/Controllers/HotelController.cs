@@ -16,7 +16,7 @@ public class HotelController : ControllerBase
     };
     // GET: api/<HotelController>
     [HttpGet]
-    public ActionResult<IEnumerable<Hotel>> Get ()
+    public ActionResult <IEnumerable<Hotel>> Get ()
     {
         if(hotels.Count == 0)
         {
