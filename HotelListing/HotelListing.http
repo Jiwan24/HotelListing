@@ -16,7 +16,7 @@ Content-Type: application/json
 
 ###
 
-@id=2
+@id=1
 DELETE {{HotelListing_HostAddress}}/api/hotel/{{id}}
 
 ###
