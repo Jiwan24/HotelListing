@@ -1,38 +1,70 @@
 @HotelListing_HostAddress = https://localhost:7006
 
-GET {{HotelListing_HostAddress}}/api/hotel
+GET {{HotelListing_HostAddress}}/api/countries
 
 ###
 
-POST {{HotelListing_HostAddress}}/api/hotel
+POST {{HotelListing_HostAddress}}/api/countries
 Content-Type: application/json
 
 {
-    "id": 3,
-    "name": "Grand Puri",
-    "address": "Jakarta",
-    "rating": 4
+    "Name" : "MALAYSIA",
+    "ShortName" : "MAS"
 }
 
 ###
 
-@id=1
-DELETE {{HotelListing_HostAddress}}/api/hotel/{{id}}
+DELETE {{HotelListing_HostAddress}}/api/countries/{countryid}
 
 ###
 
-GET {{HotelListing_HostAddress}}/api/hotel/{{id}}
+@countryid=0
+GET {{HotelListing_HostAddress}}/api/countries/{{countryid}}
 
 ###
 
-PUT {{HotelListing_HostAddress}}/api/hotel/{{id}}
+PUT {{HotelListing_HostAddress}}/api/countries/{countryid}
 Content-Type: application/json
 
 {
-    "id": 3,
-    "name": "Grand Pariaman",
-    "address": "Jakarta",
-    "rating": 4
+  //Nullable
+}
+
+###
+
+GET {{HotelListing_HostAddress}}/api/hotels
+
+###
+
+POST {{HotelListing_HostAddress}}/api/hotels
+Content-Type: application/json
+
+{
+  "Name" : "Grand Plaza",
+  "Address" : "Jakarta",
+  "Rating" : 4.5,
+  "CountryId" : 1
+}
+
+###
+@id=6
+DELETE {{HotelListing_HostAddress}}/api/hotels/{{id}}
+
+###
+
+
+GET {{HotelListing_HostAddress}}/api/hotels/{{id}}
+
+###
+
+PUT {{HotelListing_HostAddress}}/api/hotels/{{id}}
+Content-Type: application/json
+
+{
+  "Name" : "Grand Mamat",
+  "Address" : "Jakarta",
+  "Rating" : 4.5,
+  "CountryId" : 1
 }
 
 ###
