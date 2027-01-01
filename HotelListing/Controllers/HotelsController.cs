@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using HotelListing.Data;
+using HotelListing.DTOs.Hotel;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -9,42 +10,69 @@ public class HotelsController(HotelListingDbContext context) : ControllerBase
 
     // GET: api/Hotel
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Hotel>>> GetHotel()
+    public async Task<ActionResult<IEnumerable<GetHotelDto>>> GetHotel()
     {
         //select * from Hotels left join Countries on Hotels.CountryId = Countries.CountryId
-        return await context.hotels
-            //.Include(h => h.Country)
+        var hotels = await context.hotels
+            .Select(h => new GetHotelDto(
+                h.Id,
+                h.Name,
+                h.Address,
+                h.Rating,
+                h.CountryId
+            ))
             .ToListAsync();
+
+        return Ok(hotels);
+
       
     }
 
     // GET: api/Hotel/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Hotel>> GetHotel(int id)
+    public async Task<ActionResult<GetHotelDetailsDto>> GetHotel(int id)
     {
-        var hotel = await context.hotels
-            .Include(h => h.Country)
-            .FirstOrDefaultAsync(r => r.Id == id);
+      var hotels = await context.hotels
+            .Where(h => h.Id == id)
+            .Select(h => new GetHotelDetailsDto(
+                h.Id,
+                h.Name,
+                h.Address,
+                h.Rating,
+                h.Country.Name
+            ))
+            .FirstOrDefaultAsync();
 
-        if (hotel == null)
+        if (hotels == null)
         {
             return NotFound();
         }
 
-        return hotel;
+        return Ok(hotels);
     }
 
     // PUT: api/Hotel/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutHotel(int? id, Hotel hotel)
+    public async Task<IActionResult> PutHotel(int? id, UpdateHotelDto hotelDto)
     {
-        if (id != hotel.Id)
+        if (id != hotelDto.Id)
         {
             return BadRequest();
         }
 
-        context.Entry(hotel).State = EntityState.Modified;
+        var existingHotel = await context.hotels.FindAsync(id);
+        if(existingHotel == null)
+        {
+            return NotFound();
+        }
+
+        existingHotel.Name = hotelDto.Name;
+        existingHotel.Address = hotelDto.Address;
+        existingHotel.Rating = hotelDto.Rating;
+        existingHotel.CountryId = hotelDto.CountryId;
+
+        context.Entry(existingHotel).State = EntityState.Modified;
 
         try
         {
@@ -68,8 +96,16 @@ public class HotelsController(HotelListingDbContext context) : ControllerBase
     // POST: api/Hotel
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Hotel>> PostHotel(Hotel hotel)
+    public async Task<ActionResult<Hotel>> PostHotel(CreateHotelDto hotelDto)
     {
+        var hotel = new Hotel
+        {
+            Name = hotelDto.Name,
+            Address = hotelDto.Address,
+            Rating = hotelDto.Rating,
+            CountryId = hotelDto.CountryId
+        };
+
         context.hotels.Add(hotel);
         await context.SaveChangesAsync();
 
