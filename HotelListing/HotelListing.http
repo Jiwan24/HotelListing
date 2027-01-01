@@ -18,7 +18,7 @@ DELETE {{HotelListing_HostAddress}}/api/countries/{countryid}
 
 ###
 
-@countryid=0
+@countryid=2
 GET {{HotelListing_HostAddress}}/api/countries/{{countryid}}
 
 ###

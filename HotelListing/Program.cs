@@ -1,4 +1,6 @@
+using HotelListing.Contract;
 using HotelListing.Data;
+using HotelListing.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -9,6 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 // ini untuk koneksi
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnectionString");
 builder.Services.AddDbContext<HotelListingDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddScoped<ICountriesService, CountriesService>();
+builder.Services.AddScoped<IHotelService, HotelService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(opt =>

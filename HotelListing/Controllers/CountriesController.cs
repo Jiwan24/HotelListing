@@ -3,129 +3,74 @@ using Microsoft.EntityFrameworkCore;
 using HotelListing.Data;
 using HotelListing.DTOs.Country;
 using HotelListing.DTOs.Hotel;
+using HotelListing.Contract;
 
 [Route("api/[controller]")]
 [ApiController]
-public class CountriesController(HotelListingDbContext context) : ControllerBase
+public class CountriesController(ICountriesService countriesService) : ControllerBase
 {
 
     // GET: api/Country
     [HttpGet]
     public async Task<ActionResult<IEnumerable<GetCountryDto>>> GetCountry()
     {
-      var countries = await context.countries
-            .Select(c => new GetCountryDto(
-                c.CountryId,
-                c.Name,
-                c.ShortName
-            ))
-            .ToListAsync();
-
+      var countries = await countriesService.GetAllCountriesAsync();
         return Ok(countries);
     }
 
     // GET: api/Country/5
-    [HttpGet("{countryid}")]
-    public async Task<ActionResult<GetCountryDetailsDto>> GetCountry(int countryid)
+    [HttpGet("{id}")]
+    public async Task<ActionResult<GetCountryDetailsDto>> GetCountry(int id)
     {
-        var country = await context.countries
-            .Select(c => new GetCountryDetailsDto(
-                c.CountryId,
-                c.Name,
-                c.ShortName,
-                c.Hotels.Select(h => new GetHotelDto(
-                    h.Id,
-                    h.Name,
-                    h.Address,
-                    h.Rating,
-                    h.CountryId
-                )).ToList()
-            ))
-            .FirstOrDefaultAsync();
+        var country = await countriesService.GetCountryByIdAsync(id);
+        if (country == null)
+        {
+            return NotFound("Negara Tidak Ditemukan");
+        }
 
         return Ok(country);
     }
 
     // PUT: api/Country/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{countryid}")]
-    public async Task<IActionResult> PutCountry(int? countryid, UpdateCountryDto countryDto)
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutCountry(int id, UpdateCountryDto updateDto)
     {
-        if (countryid != countryDto.CountryId)
+        if (id != updateDto.CountryId)
         {
             return BadRequest();
         }
 
-        var country = await context.countries.FindAsync(countryid);
-        if(country == null)
-        {
-            return NotFound();
-        }
 
-        country.Name = countryDto.Name;
-        country.ShortName = countryDto.ShortName;
-
-        context.Entry(country).State = EntityState.Modified;
-
-        try
-        {
-            await context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!CountryExists(countryid))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
+        await countriesService.UpdateCountryAsync(id, updateDto);
         return NoContent();
     }
 
     // POST: api/Country
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<GetCountryDto>> PostCountry(CreateCountryDto countryDto)
+    public async Task<ActionResult<GetCountryDto>> PostCountry(CreateCountryDto createDto)
     {
-        var country = new Country
-        {
-            Name = countryDto.Name,
-            ShortName = countryDto.ShortName
-        };
-        context.countries.Add(country);
-        await context.SaveChangesAsync();
-
-        var result = new GetCountryDto(
-            country.CountryId,
-            country.Name,
-            country.ShortName
-        );
-
-        return CreatedAtAction("GetCountry", new { countryid = country.CountryId }, result);
+       
+      var result = await countriesService.CreateCountryAsync(createDto);
+        return CreatedAtAction("GetCountry", new { countryid = result?.Id }, result);
     }
 
     // DELETE: api/Country/5
-    [HttpDelete("{countryid}")]
-    public async Task<IActionResult> DeleteCountry(int? countryid)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteCountry(int countryid)
     {
-        var country = await context.countries.FindAsync(countryid);
-        if (country == null)
+       await countriesService.DeleteCountryAsync(countryid);
+       if (!CountryExistsAsync(countryid))
         {
-            return NotFound();
+            return NotFound("Negara Tidak Ditemukan");
         }
-
-        context.countries.Remove(country);
-        await context.SaveChangesAsync();
-
         return NoContent();
     }
 
-    private bool CountryExists(int? countryid)
+    public bool CountryExistsAsync(int? id)
     {
-        return context.countries.Any(e => e.CountryId == countryid);
+        return countriesService.CountryExistsAsync(id ?? 0).Result;
     }
+
 }
